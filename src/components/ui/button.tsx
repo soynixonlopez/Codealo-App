@@ -41,8 +41,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     // Si asChild es true, clonamos el hijo y fusionamos className/props, evitando pasar asChild al DOM
     if (asChild && props.children && React.isValidElement(props.children)) {
       const { children, ...restProps } = props
-      return React.cloneElement(children as React.ReactElement, {
-        className: cn(classes, (children as any).props?.className),
+      const child = children as React.ReactElement<{ className?: string }>
+      return React.cloneElement(child, {
+        className: cn(classes, child.props?.className),
         ...restProps,
       })
     }

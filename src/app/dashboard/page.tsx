@@ -118,7 +118,7 @@ export default async function DashboardPage() {
           <CardContent>
             {enrollments && enrollments.length > 0 ? (
               <div className="space-y-4">
-                {enrollments.map((enrollment: any) => {
+                {enrollments.map((enrollment: { id: string; course_id: string; courses: { title: string; slug: string } }) => {
                   const courseProgress = progress?.filter(
                     (p) => p.course_id === enrollment.course_id
                   )
