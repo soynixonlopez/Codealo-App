@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "project": {
+    "name": "course-platform-supabase",
+    "package_manager": "pnpm",
+    "language": "typescript",
+    "framework": "nextjs-app-router",
+    "node": ">=20.0.0"
+  },
+  "ai": {
+    "style": {
+      "goals": [
+        "Código limpio y tipado estricto (TS strict)",
+        "Uso eficiente de Server y Client Components",
+        "Accesibilidad AA: aria-labels, roles y focus visible",
+        "DX óptimo: errores claros, logs útiles y commits estandarizados"
+      ],
+      "avoid": [
+        "Librerías innecesarias o pesadas",
+        "Pruebas lentas por defecto; usar solo smoke tests"
+      ],
+      "naming": {
+        "files": "kebab-case",
+        "components": "PascalCase",
+        "hooks": "camelCase"
+      }
+    },
+    "commit_conventions": {
+      "type_enum": ["feat", "fix", "chore", "refactor", "docs", "style", "test", "perf", "build", "ci"],
+      "rules": [
+        "Mensajes en inglés, modo imperativo",
+        "Ejemplo: feat(auth): add supabase oauth flow"
+      ]
+    },
+    "prompts": {
+      "default_requirements": [
+        "Describe en el PR qué cambias, por qué y cómo probarlo",
+        "Incluye ejemplos de uso en nuevos componentes",
+        "Documenta nuevas variables en .env.example"
+      ],
+      "code_review_checklist": [
+        "¿Todas las tablas de usuario tienen RLS?",
+        "¿Sin claves o URLs privadas expuestas?",
+        "¿Separación correcta entre server/client?",
+        "¿Lazy load en videos e imágenes pesadas?",
+        "¿Accesibilidad validada (aria-labels, focus visible)?",
+        "¿Errores manejados con toasts o estados vacíos?",
+        "¿ESLint y tipos limpios sin any?"
+      ]
+    },
+    "testing": {
+      "strategy": "smoke-by-default",
+      "framework": "vitest",
+      "config": {
+        "env_flag": "TESTS",
+        "enabled_when": "process.env.TESTS === 'true'",
+        "include": ["src/app/(routes)/**/?(*.)test.{ts,tsx}"],
+        "guidance": [
+          "Solo smoke tests de rutas críticas y utilidades puras",
+          "Desactivados por defecto para no afectar DX"
+        ]
+      }
+    },
+    "performance": {
+      "guidelines": [
+        "Usar imágenes Next optimizadas con lazy load",
+        "Priorizar Server Components cuando sea posible",
+        "Code-splitting en páginas grandes (curso/lección)",
+        "Usar caching ligero (SWR o react-cache)",
+        "Revalidar contenido estático con revalidate"
+      ]
+    },
+    "security": {
+      "rules": [
+        "Todas las mutaciones deben pasar por Supabase Auth",
+        "Activar y probar RLS (auth.uid())",
+        "Sanitizar Markdown antes de renderizarlo",
+        "Nunca loggear tokens ni payloads sensibles"
+      ]
+    }
+  },
+  "scaffolding": {
+    "directories": [
+      "src/app",
+      "src/components",
+      "src/hooks",
+      "src/lib",
+      "src/styles",
+      "supabase/sql",
+      "scripts"
+    ],
+    "files": [
+      "README.md",
+      ".env.example",
+      "supabase/sql/001_schema.sql",
+      "supabase/sql/002_rls.sql",
+      "scripts/seed.ts"
+    ]
+  },
+  "database": {
+    "supabase": {
+      "schema_sql": "create table if not exists profiles (id uuid primary key references auth.users(id) on delete cascade, full_name text, avatar_url text, created_at timestamptz default now()); create table if not exists courses (id uuid primary key default gen_random_uuid(), slug text unique not null, title text not null, description text, level text, lang text, created_at timestamptz default now()); create table if not exists lessons (id uuid primary key default gen_random_uuid(), course_id uuid references courses(id) on delete cascade, title text not null, \"order\" int not null, video_url text, content_md text, kind text check (kind in ('video','text','quiz','practice')) not null); create table if not exists quizzes (id uuid primary key default gen_random_uuid(), lesson_id uuid references lessons(id) on delete cascade, question text not null, options jsonb not null, correct_index int not null); create table if not exists practice_tasks (id uuid primary key default gen_random_uuid(), lesson_id uuid references lessons(id) on delete cascade, instructions_md text not null, language text not null); create table if not exists progress (id uuid primary key default gen_random_uuid(), user_id uuid not null, course_id uuid not null references courses(id) on delete cascade, lesson_id uuid not null references lessons(id) on delete cascade, status text not null check (status in ('not_started','in_progress','completed')), last_viewed_at timestamptz default now()); create table if not exists usage_days (user_id uuid primary key, first_seen date default current_date, last_seen date default current_date, days_count int default 1);",
+      "rls_sql": "alter table profiles enable row level security; alter table progress enable row level security; alter table usage_days enable row level security; create policy \"profiles self\" on profiles for select using (auth.uid() = id) with check (auth.uid() = id); create policy \"progress owner\" on progress for select using (auth.uid() = user_id) with check (auth.uid() = user_id); create policy \"usage_days owner\" on usage_days for select using (auth.uid() = user_id) with check (auth.uid() = user_id); alter table courses enable row level security; alter table lessons enable row level security; alter table quizzes enable row level security; alter table practice_tasks enable row level security; create policy \"public read courses\" on courses for select using (true); create policy \"public read lessons\" on lessons for select using (true); create policy \"public read quizzes\" on quizzes for select using (true); create policy \"public read practices\" on practice_tasks for select using (true);"
+    }
+  },
+  "devflow": {
+    "commands": {
+      "setup": [
+        "pnpm i",
+        "cp .env.example .env.local",
+        "pnpm db:push",
+        "pnpm seed",
+        "pnpm dev"
+      ],
+      "scripts": [
+        { "name": "dev", "run": "next dev" },
+        { "name": "build", "run": "next build" },
+        { "name": "start", "run": "next start" },
+        { "name": "lint", "run": "eslint ." },
+        { "name": "test", "run": "vitest run" },
+        { "name": "seed", "run": "tsx scripts/seed.ts" },
+        { "name": "db:push", "run": "tsx scripts/run-sql.ts supabase/sql" }
+      ]
+    }
+  },
+  "ui": {
+    "libraries": [
+      "tailwindcss",
+      "shadcn/ui",
+      "lucide-react",
+      "framer-motion"
+    ],
+    "guidelines": [
+      "Usar componentes reutilizables (Button, Card, Tabs, Progress)",
+      "Sidebar de curso sticky con estado completado",
+      "Dashboard con KPIs y gráfico (recharts)",
+      "Animaciones sutiles con Framer Motion"
+    ]
+  },
+  "links_externals": {
+    "programiz": {
+      "html": "https://www.programiz.com/html/online-compiler/",
+      "css": "https://www.programiz.com/css/online-compiler/",
+      "js": "https://www.programiz.com/javascript/online-compiler/",
+      "python": "https://www.programiz.com/python-programming/online-compiler/"
+    }
+  },
+  "notes": [
+    "Mantén el contenido en español neutro",
+    "Evita dependencias innecesarias",
+    "Asume decisiones pragmáticas orientadas a MVP profesional"
+  ]
+}
