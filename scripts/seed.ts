@@ -15,51 +15,27 @@ const supabase = createClient(supabaseUrl, supabaseServiceKey, {
 const courses = [
   {
     slug: 'html-fundamentals',
-    title: 'HTML Fundamentals',
-    description: 'Aprende los fundamentos de HTML desde cero. Crea estructuras web sólidas.',
+    title: 'HTML & CSS para Web',
+    description: 'Crea páginas web con HTML semántico y estilos CSS modernos.',
     level: 'beginner',
     lang: 'html',
-    thumbnail_url: 'https://placehold.co/600x400/orange/white?text=HTML',
+    thumbnail_url: 'https://placehold.co/600x400/orange/white?text=HTML+%26+CSS',
   },
   {
     slug: 'css-styling',
-    title: 'CSS Styling & Layouts',
-    description: 'Domina CSS: estilos, layouts, Flexbox y Grid para diseños profesionales.',
-    level: 'beginner',
-    lang: 'css',
-    thumbnail_url: 'https://placehold.co/600x400/blue/white?text=CSS',
-  },
-  {
-    slug: 'javascript-basics',
-    title: 'JavaScript Basics',
-    description: 'Aprende JavaScript: variables, funciones, DOM y programación interactiva.',
+    title: 'CSS Intermedio: Animaciones y Layouts',
+    description: 'Transiciones, keyframes y layouts avanzados con Flexbox y Grid.',
     level: 'intermediate',
-    lang: 'javascript',
-    thumbnail_url: 'https://placehold.co/600x400/yellow/black?text=JavaScript',
+    lang: 'css',
+    thumbnail_url: 'https://placehold.co/600x400/0ea5e9/ffffff?text=CSS+Intermedio',
   },
   {
     slug: 'python-programming',
-    title: 'Python Programming',
-    description: 'Domina Python: sintaxis, estructuras de datos y programación orientada a objetos.',
+    title: 'Fundamentos de Python',
+    description: 'Sintaxis, control de flujo, funciones y estructuras de datos.',
     level: 'beginner',
     lang: 'python',
-    thumbnail_url: 'https://placehold.co/600x400/green/white?text=Python',
-  },
-  {
-    slug: 'react-fundamentals',
-    title: 'React Fundamentals',
-    description: 'Construye aplicaciones web modernas con React: componentes, hooks y estado.',
-    level: 'intermediate',
-    lang: 'react',
-    thumbnail_url: 'https://placehold.co/600x400/cyan/white?text=React',
-  },
-  {
-    slug: 'react-native-mobile',
-    title: 'React Native Mobile',
-    description: 'Desarrolla apps móviles nativas con React Native para iOS y Android.',
-    level: 'advanced',
-    lang: 'react-native',
-    thumbnail_url: 'https://placehold.co/600x400/purple/white?text=React+Native',
+    thumbnail_url: 'https://placehold.co/600x400/16a34a/ffffff?text=Python',
   },
 ]
 
@@ -916,6 +892,19 @@ async function seed() {
   console.log('🌱 Iniciando seed de la base de datos...\n')
 
   try {
+    const allowedSlugs = courses.map((c) => c.slug)
+
+    // 0. Despublicar cursos que no estén en la lista permitida
+    console.log('🧹 Despublicando cursos no incluidos...')
+    const { error: unpublishError } = await supabase
+      .from('courses')
+      .update({ is_published: false })
+      .not('slug', 'in', `(${allowedSlugs.map((s) => `'${s}'`).join(',')})`)
+
+    if (unpublishError) {
+      console.warn('⚠️ No se pudo despublicar cursos no incluidos:', unpublishError.message)
+    }
+
     // 1. Insertar cursos
     console.log('📚 Insertando cursos...')
     const { data: insertedCourses, error: coursesError } = await supabase

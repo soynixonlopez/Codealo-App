@@ -4,16 +4,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { login } from '@/actions/auth/auth-actions'
-import { Code } from 'lucide-react'
+ 
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ redirect?: string }> }) {
+  const params = await searchParams
+  const redirectTo = params?.redirect || '/dashboard'
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/50 p-4">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <Link href="/" className="inline-flex items-center gap-2 text-2xl font-bold">
-            <Code className="h-8 w-8" />
-            Codealo
+    <div className="w-full max-w-md">
+        <div className="mb-6">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+            ← Volver
           </Link>
         </div>
 
@@ -24,6 +24,7 @@ export default function LoginPage() {
           </CardHeader>
           <CardContent>
             <form action={login} className="space-y-4">
+              <input type="hidden" name="redirect" value={redirectTo} />
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -58,7 +59,6 @@ export default function LoginPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
   )
 }
 

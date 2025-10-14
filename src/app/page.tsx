@@ -10,7 +10,8 @@ export default async function Home() {
     .from('courses')
     .select('*')
     .eq('is_published', true)
-    .limit(6)
+    .in('lang', ['html', 'css', 'python'])
+    .limit(3)
 
   const {
     data: { user },
@@ -18,48 +19,6 @@ export default async function Home() {
 
   return (
     <div className="min-h-screen">
-      {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex h-16 w-full max-w-screen-2xl items-center justify-between px-4">
-          <div className="flex items-center gap-6">
-            <Link href="/" className="flex items-center space-x-2">
-              <Code className="h-6 w-6" />
-              <span className="text-xl font-bold">Codealo</span>
-            </Link>
-            <nav className="hidden md:flex gap-6">
-              <Link href="#home" className="text-sm font-medium hover:text-primary">
-                Home
-              </Link>
-              <Link href="#courses" className="text-sm font-medium hover:text-primary">
-                Courses
-              </Link>
-              <Link href="#about" className="text-sm font-medium hover:text-primary">
-                About Us
-              </Link>
-              <Link href="#contact" className="text-sm font-medium hover:text-primary">
-                Contact
-              </Link>
-            </nav>
-          </div>
-          <div className="flex items-center gap-4">
-            {user ? (
-              <Button asChild>
-                <Link href="/dashboard">Dashboard</Link>
-              </Button>
-            ) : (
-              <>
-                <Button variant="ghost" asChild>
-                  <Link href="/auth/login">Login</Link>
-                </Button>
-                <Button asChild>
-                  <Link href="/auth/register">Register</Link>
-                </Button>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
-
       <main>
         {/* Hero Section */}
         <section id="home" className="py-20 md:py-32">
@@ -122,11 +81,16 @@ export default async function Home() {
         {/* Courses Section */}
         <section id="courses" className="py-20">
           <div className="mx-auto w-full max-w-screen-2xl px-4">
-            <div className="mb-12 text-center">
-              <h2 className="text-3xl font-bold">Nuestros Cursos</h2>
-              <p className="mt-4 text-muted-foreground">
-                Explora nuestra colección de cursos de programación
-              </p>
+            <div className="mb-12 flex items-start justify-between">
+              <div>
+                <h2 className="text-3xl font-bold">Nuestros Cursos</h2>
+                <p className="mt-4 text-muted-foreground">
+                  Explora nuestra colección de cursos de programación
+                </p>
+              </div>
+              <Button variant="outline" asChild>
+                <Link href="/courses">Ver más cursos →</Link>
+              </Button>
             </div>
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {courses?.map((course) => (
@@ -177,12 +141,7 @@ export default async function Home() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t py-12">
-        <div className="mx-auto w-full max-w-screen-2xl px-4 text-center text-sm text-muted-foreground">
-          <p>© 2024 Codealo. Todos los derechos reservados.</p>
-        </div>
-      </footer>
+      {/* Footer ahora global en layout */}
     </div>
   )
 }

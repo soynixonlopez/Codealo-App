@@ -4,16 +4,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { register } from '@/actions/auth/auth-actions'
-import { Code } from 'lucide-react'
+ 
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/50 p-4">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <Link href="/" className="inline-flex items-center gap-2 text-2xl font-bold">
-            <Code className="h-8 w-8" />
-            Codealo
+    <div className="w-full max-w-md">
+        <div className="mb-6">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
+            ← Volver
           </Link>
         </div>
 
@@ -80,7 +78,6 @@ export default function RegisterPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
   )
 }
 

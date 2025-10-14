@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { LessonSidebar } from '@/components/course/lesson-sidebar'
 import { createServerClient, getUser } from '@/lib/supabase/server'
-import { ArrowLeft, Code } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 
 export default async function CourseLayout({
   children,
@@ -51,24 +51,15 @@ export default async function CourseLayout({
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Header */}
+      {/* Header del curso */}
       <header className="border-b bg-background">
-        <div className="container flex h-16 items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="/courses">
-                <ArrowLeft className="h-5 w-5" />
-              </Link>
-            </Button>
-            <Link href="/" className="flex items-center gap-2">
-              <Code className="h-6 w-6" />
-              <span className="text-xl font-bold">Codealo</span>
+        <div className="container flex h-16 items-center gap-4">
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/courses">
+              <ArrowLeft className="h-5 w-5" />
             </Link>
-            <span className="text-sm text-muted-foreground">/ {course.title}</span>
-          </div>
-          <Button asChild variant="ghost">
-            <Link href="/dashboard">Dashboard</Link>
           </Button>
+          <span className="text-lg font-semibold">{course.title}</span>
         </div>
       </header>
 

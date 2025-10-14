@@ -18,3 +18,10 @@ export const registerSchema = z.object({
 export type LoginInput = z.infer<typeof loginSchema>
 export type RegisterInput = z.infer<typeof registerSchema>
 
+export const profileUpdateSchema = z.object({
+  fullName: z.string().min(2, 'El nombre debe tener al menos 2 caracteres').max(80, 'Máximo 80 caracteres'),
+  avatarUrl: z.string().url('URL inválida').optional().or(z.literal('')),
+})
+
+export type ProfileUpdateInput = z.infer<typeof profileUpdateSchema>
+

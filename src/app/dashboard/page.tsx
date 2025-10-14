@@ -5,8 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Progress } from '@/components/ui/progress'
 import { Badge } from '@/components/ui/badge'
 import { createServerClient, getUser } from '@/lib/supabase/server'
-import { logout } from '@/actions/auth/auth-actions'
-import { Calendar, BookOpen, Award, Code } from 'lucide-react'
+import { Calendar, BookOpen, Award, Flame } from 'lucide-react'
 
 export default async function DashboardPage() {
   const user = await getUser()
@@ -45,39 +44,37 @@ export default async function DashboardPage() {
   const totalLessons = progress?.length || 0
   const activeCourses = enrollments?.length || 0
 
+  // Cursos disponibles (publicados)
+  const { data: availableCourses } = await supabase
+    .from('courses')
+    .select('*')
+    .eq('is_published', true)
+    .limit(6)
+
   return (
     <div className="min-h-screen bg-muted/50">
-      {/* Header */}
-      <header className="border-b bg-background">
-        <div className="container flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <Code className="h-6 w-6" />
-            <span className="text-xl font-bold">Codealo</span>
-          </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/courses">
-              <Button variant="ghost">Explorar Cursos</Button>
-            </Link>
-            <form action={logout}>
-              <Button variant="outline" type="submit">
-                Cerrar Sesión
-              </Button>
-            </form>
-          </div>
-        </div>
-      </header>
-
-      <main className="container py-8">
+      <main className="mx-auto w-full max-w-6xl px-4 py-8">
         <div className="mb-8">
           <h1 className="text-3xl font-bold">Dashboard</h1>
           <p className="text-muted-foreground">Bienvenido de nuevo! 👋</p>
         </div>
 
         {/* KPIs */}
-        <div className="grid gap-4 md:grid-cols-3 mb-8">
+        <div className="grid gap-4 md:grid-cols-4 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Días de Uso</CardTitle>
+              <CardTitle className="text-sm font-medium">Racha</CardTitle>
+              <Flame className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{usageDays?.days_count || 0} días</div>
+              <p className="text-xs text-muted-foreground">actividad reciente</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Días de uso</CardTitle>
               <Calendar className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -88,7 +85,7 @@ export default async function DashboardPage() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Cursos Activos</CardTitle>
+              <CardTitle className="text-sm font-medium">Cursos en progreso</CardTitle>
               <BookOpen className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -158,6 +155,30 @@ export default async function DashboardPage() {
             )}
           </CardContent>
         </Card>
+
+        {/* Cursos disponibles */}
+        <div className="mt-8">
+          <div className="mb-4">
+            <h2 className="text-xl font-semibold">Cursos disponibles</h2>
+            <p className="text-sm text-muted-foreground">Explora lo más reciente</p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {availableCourses?.map((course) => (
+              <Card key={course.id} className="overflow-hidden">
+                <div className="aspect-video bg-gradient-to-br from-primary/20 to-primary/5" />
+                <CardHeader>
+                  <CardTitle>{course.title}</CardTitle>
+                  <CardDescription>{course.description}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button asChild className="w-full">
+                    <Link href={`/course/${course.slug}`}>Ver Curso</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
       </main>
     </div>
   )
